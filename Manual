@@ -1,0 +1,931 @@
+Clases de Apex utilizadas en RFP y Site App
+
+Aetna_Requests: Clase encargada de la creacion de planes medicos del carrier Aetna
+
+AI_Requests: Clase encargada de la conexion HTTP y analisis del censo con un asistente de inteligencia artificial para determinar los carriers elegibles para dicho grupo mediante las reglas de validacion de cada uno de ellos
+
+Ameritas_Requests: Clase encargada de la creacion de planes medicos del carrier Ameritas
+
+Angle_Health_Requests: Clase encargada de la creacion de planes medicos del carrier Angle Health
+
+APL_Requests: Clase encargada de la creacion de planes GAP del carrier APL
+
+AppFunctionality: Clase encargada de la introduccion de la aplicacion, esta clase tiene consultas SOQL sobre las listas de empresas, las cotizaciones hechas con ellos, trae los miembros de los insurance policies relacionados a la empresa elegida
+
+BCBS_TX_Requests: Clase encargada de la creacion de planes medicos del carrier 
+Blue Cross of Blue Shield de Texas
+
+DecimalEvaluations: Se encarga de ponerle las comas y decimales correctamente a los diferentes strings de precio 
+
+FV_Class: Se encarga de crear y borrar listas y planes favoritos desde la aplicacion
+
+Groups_Filters: Se encarga de filtrar la lista de los planes en la aplicacion
+
+Principal_Requests: Clase encargada de buscar en la base de datos en los insurance policies los empleados relacionados con la compania y Crear el censo, conexion HTTP con la Principal API, Creacion de empleados atraves de un excel, calcular volumen y monthly premiums de planes automaticamente
+
+Prosperity_Requests: Clase encargada de la creacion de planes GAP del carrier Prosperity
+
+Storaging_Data: Clase encargada de guardar en el objeto app quoting storage un JSON creado con la informacion realizada de un censo de una compania para mantener sus cambios y mandar a correrlo para traer sus cambios, es la encargada del autoguardado
+de la aplicacion
+
+Transamerica_Requests: Clase encargada de la creacion de planes GAP del carrier Transamerica
+
+
+
+Metodos de las clases
+
+I. Class Aetna_Requests:
+1. Aetna_Requests.Aetna_Requests: 
+Recibe solo un parametro:
+QuoteId: Id de la cotizacion que se esta trabajando del objeto App Quoting Storage.
+
+Su funcion es crear los planes medicos
+
+2. Aetna_Requests.getUniquePlanNames:
+	Recibe solo un parametro:
+	members(list<Object>): tendra los miembros en formato JSON del objeto groupCensusMembers
+	
+Su funcion es separar los miembros por planes, si la empresa tiene 2 planes 
+medicos entonces separara los miembros del plan 1 y los miembros del plan 2
+
+II. Class AI_Requests
+1. AI_Requests.Analysis
+	Recibe solo un parametro:
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+	
+	Su funcion es crear un JSON detallando cuantos miembros hay en cada plan y su 
+porcentaje de full time y general por cada tipo de beneficios
+
+2.  AI_Requests.sendMessageToAI:
+	Recibe dos parametros:
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+	message(List<Object>): Recibe un JSON con los detalles de la empresa por cada beneficio
+
+	Su funcion es mandar una solicitud HTTP a make.com donde el asistente analizara y 
+brindar su respuesta
+
+III. Class Ameritas_Requests:
+1. Ameritas_Requests.Ameritas_Requests:
+Recibe dos parametros:
+Zip(String): El Zip de la compania que se esta cotizando
+QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear los planes dentales y vision
+
+2. Ameritas_Requests.getUniquePlanNames:
+	Recibe solo un parametro:
+	members(list<Object>): tendra los miembros en formato JSON del objeto groupCensusMembers
+	
+Su funcion es separar los miembros por planes, si la empresa tiene 2 planes 
+dentales entonces separara los miembros del plan 1 y los miembros del plan 2
+
+3. Ameritas_Requests.getUniquePlanNamesVision:
+	Recibe solo un parametro:
+	members(list<Object>): tendra los miembros en formato JSON del objeto groupCensusMembers
+	
+Su funcion es separar los miembros por planes, si la empresa tiene 2 planes 
+vision entonces separara los miembros del plan 1 y los miembros del plan 2
+
+IV. Class Angle_Health_Requests
+1. Angle_Health_Requests.Angle_Health_Requests:
+	Recibe solo un parametro:
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+	Su funcion es crear los planes medicos
+
+2. Angle_Health_Requests.getUniquePlanNames:
+	Recibe solo un parametro:
+	members(list<Object>): tendra los miembros en formato JSON del objeto groupCensusMembers
+	
+Su funcion es separar los miembros por planes, si la empresa tiene 2 planes 
+medicos entonces separara los miembros del plan 1 y los miembros del plan 2
+
+V. Class APL_Requests
+1. APL_Requests.ReqAPLKey:
+	Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Combined Benefits APL FL Vol
+
+2. APL_Requests.ReqAPLKeyNonVolFL:
+	Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Combined Benefits APL FL Non-Vol
+3. APL_Requests.ReqAPLKey50OutFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del 50% Outpatient Benefits APL FL Vol
+
+4. APL_Requests.ReqAPLKey50OutNonVolFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del 50% Outpatient Benefits APL FL Non-Vol
+
+5. APL_Requests.ReqAPLKeySeparatedFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Separate Benefits APL FL Vol
+
+6. APL_Requests.ReqAPLKeySeparatedNonVolFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Separate Benefits APL FL Non-Vol
+
+7. APL_Requests.ReqAPLKeyPerDayOneFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Per Day Outpatient Benefits $500 APL FL Vol
+
+8. APL_Requests.ReqAPLKeyPerDayOneNonVolFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Per Day Outpatient Benefits $500 APL FL Non-Vol
+
+9. APL_Requests.ReqAPLKeyPerDayTwoFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Per Day Outpatient Benefits $750 APL FL Vol
+
+10. APL_Requests.ReqAPLKeyPerDayTwoNonVolFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Per Day Outpatient Benefits $750 APL FL Non-Vol
+
+11. APL_Requests.ReqAPLKeyPerDayThreeFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Per Day Outpatient Benefits $1,000 APL FL Vol
+
+12. APL_Requests.ReqAPLKeyPerDayThreeNonVolFL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Per Day Outpatient Benefits $1,000 APL FL Non-Vol
+
+13. APL_Requests.ReqAPLKeyPlan1FL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Plan1 APL FL
+
+14. APL_Requests.ReqAPLKeyPlan2FL:
+Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para FL y su base viene del Plan2 APL FL
+
+15. APL_Requests.ReqAPLKeyTX:
+	Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para TX y su base viene del Combined Benefits APL TX Non-Vol
+
+16. APL_Requests.ReqAPLKey50OutTX:
+	Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para TX y su base viene del 50% Outpatient Benefits APL TX Non-Vol
+
+17. APL_Requests.ReqAPLKeySeparatedTX:
+	Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para TX y su base viene del Separate Benefits APL TX Non-Vol
+
+18. APL_Requests.ReqAPLKeyPerDayOneTX:
+	Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para TX y su base viene del Per Day Outpatient Benefits $500 APL TX Non-Vol
+
+19.APL_Requests.ReqAPLKeyPerDayTwoTX:
+	Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para TX y su base viene del Per Day Outpatient Benefits $750 APL TX Non-Vol
+
+20. APL_Requests.ReqAPLKeyPerDayThreeTX:
+	Recibe dos parametros:
+	State(String): tendra el estado de la compania que se cotizara
+	QuoteId(String): Id de la cotizacion que se esta trabajando del objeto App Quoting 
+Storage.
+
+Su funcion es crear planes del carrier APL en el objeto Principal Plan mandando a llamar primeramente el JSON guardado en el app quoting storage de los miembros para despues separarlos por planes gap distintos y crear el monthly premium basado en el tier o familiares que ellos tengan a cargo, este metodo solo crea planes para TX y su base viene del Per Day Outpatient Benefits $1,000 APL TX Non-Vol
+
+21. APL_Requests.getUniquePlanNames:
+	Recibe solo un parametro:
+	members(list<Object>): tendra los miembros en formato JSON del objeto groupCensusMembers
+	
+Su funcion es separar los miembros por planes, si la empresa tiene 2 planes 
+GAP entonces separara los miembros del plan 1 y los miembros del plan 2
+
+VI. Class AppFunctionality
+1. AppFunctionality.Principal_Query:
+	Recibe solo un parametro:
+	busqueda(String): indicara una palabra a buscar que escribira la persona que esta usando la aplicacion para buscar entre las empresas
+
+	Su funcion es buscar en el objeto Account las empresas asociadas para mostrarla en la tabla principal de la aplicacion apartado Group
+
+
+2. AppFunctionality.Secondary_Query:
+	Recibe solo un parametro:
+	busqueda(String): indicara una palabra a buscar que escribira la persona que esta usando la aplicacion para buscar entre las cotizaciones
+
+	Su funcion es buscar en el objeto Account las personas trabajadoras asociadas para mostrarla en la tabla secundaria de la aplicacion apartado Individual
+
+3. AppFunctionality.Quoting_Query:
+	Recibe solo un parametro:
+	Company_Id(String): Es el Id del objeto Account de la empresa que fue seleccionada en la aplicacion 
+
+	Su funcion es buscar en el objeto App Quoting Storage todas las cotizaciones asociadas a la empresa que fue elegida
+
+4. AppFunctionality. ShareRecord:
+	Recibe dos Parametros:
+	recordId(String): El cual es el Id de la cotizacion del objeto App Quoting Storage que se va a compartir
+targetUserId: el Id del usuario al cual sera compartida dicha cotizacion
+
+Su funcion es Compartir el registro de un app quoting storage creado con otro usuario para que ambos tengan acceso a los miembros(GroupCensusMember) a los planes(principal plan, ideon Indiv Plan y ContentVersion) y puedan ver lo trabajado en dicha cotizacion
+
+5. AppFuncionality.getUsers:
+	No recibe ningun Parametro
+
+	Su funcion es traer todos los usuarios de la compania owner del sistema para compartir cotizaciones entre dichos usuarios
+
+6. AppFunctionality.CopyQuote:
+	Recibe solo un parametro:
+	QuoteId(String): Es el Id del objeto App quoting storage que fue seleccionada en la aplicacion para ser copiada
+
+	Su funcion es copiar exactamente todos los campos del registro que fue seleccionado para hacerla en otro registro con diferente Id y con content version distinto para poder trabajar en ella
+
+7. App.Functionality.Quoting_Ind_Query:
+	No recibe ningun parametro
+
+	Su funcion es traer todas las cotizaciones realizadas del objeto app quoting storage de un empleado individual en especifico en el apartado secundario de la aplicación llamado Individual 
+8. AppFunctionality.CreatingCompany:
+	Recibe tres parametros:
+	CompanyName(String): Es la variable que almacenara el nombre de la compania nueva que se esta creando en la aplicacion
+	Zip(String): Es la variable que almacenara el ZIP de dicha compania
+	Sic(String): Es la variable que almacenara el SIC de dicha compania
+
+	Su funcion es crear una compania en el objeto account para que aparezca en la lista de las compania para ser elegida como nuevo grupo y poder subir un censo y hacer una cotizacion con ellos
+
+9. AppFunctionality.GettingDetailsRenewal:
+1. Descripción
+El método GettingDetailsRenewal recibe:
+Parámetro: Quote_Id (String) → Id del objeto App_Quoting_Storage__c seleccionado.
+Función: Construir y devolver un JSON con todos los detalles de planes de renovación para los empleados asociados a la cotización.
+Combina información de cotización principal, cotizaciones hijas y miembros del censo.
+Diferencia entre planes editados y no editados.
+Calcula los nuevos rates de los empleados según su cobertura o edad.
+
+2. Flujo funcional:
+
+2.1 Consultas iniciales
+Se obtienen:
+listageneral = [SELECT ... FROM App_Quoting_Storage__c WHERE Id = :Quote_Id];
+listasecundaria = [SELECT ... FROM App_Quoting_Storage__c WHERE Parent_App_Quoting_Storage__c = :Quote_Id ORDER BY CreatedDate];
+listaGC = [SELECT Complete_Name__c, GAP_Renewal_Tier__c FROM GroupCensusMember WHERE App_Quoting_Storage__c = :Quote_Id];
+
+listageneral → cotización principal
+listasecundaria → cotizaciones hijas
+listaGC → miembros del censo
+
+2.2 Construcción de JSON unificado
+Se combinan los JSON de:
+Specific_JSON__c + Specific_JSON_2__c → empleados actuales
+PlansChosenJSON__c → planes seleccionados
+Specific_Renewal__c → empleados renewal
+Se deserializan a List<Object>:
+SpecificoCompletoList = JSON.deserializeUntyped(SpecificoCompletoString);
+DetallesdelAQS = JSON.deserializeUntyped(SpecificoRenewalString);
+Planschosen = JSON.deserializeUntyped(PlansChosenCompleto);
+
+2.3 Filtrado de planes de renovación
+De los planes en Planschosen, se identifican los que tienen:
+"Renewalplan" = true
+Se separan en planes editados y planes no editados
+planeseditados = [...];
+planesNoeditados = [...];
+
+2.4 Procesamiento de planes editados
+Para cada plan editado:
+Se recorren todos los miembros (SpecificoCompletoList)
+Se comparan los planes del member con el plan actual (Plan_Name__c o CurrentPlanCalc__c)
+Se aplican reglas según tipo de benefit:
+Composite (Medical, Dental, Vision, Hospital, GAP)
+Asigna rate según Coverage_Level__c (EE, ES, EC, EF)
+Se valida GAP según GAP_Renewal_Tier__c
+Age-banded (Life, STD, LTD, Critical, VTL, Voluntary Life, etc.)
+Se toma el valor de Specific_Renewal__c
+Se construye un Map<String, Object> con la información final y se agrega a DetallesRenewal
+
+
+
+2.5 Procesamiento de planes no editados
+Misma lógica que los editados, pero sin modificar manualmente los valores de los planes.
+Validación por Plan_Name__c y CurrentPlanCalc__c
+Aplicación de rate según tier o edad
+Cruce con GroupCensusMember para casos GAP
+Agregación final a DetallesRenewal
+
+2.6 Salida
+return DetallesRenewal;
+
+Lista de objetos (List<Object>)
+Cada objeto representa un empleado con:
+Id, Employee_Name__c, Plan_Name__c, Carrier, Rate, Coverage_Level, Employee_Cost, Employer_Cost, monthlyPremium, Job_Title, Class, Benefit_Amount
+
+3. Propósito
+Generar detalles de renovación de planes para cada empleado
+Actualizar rates y datos según el tipo de plan
+Diferenciar entre planes editados y planes no editados
+Entregar datos listos para LWC o front-end
+
+10. AppFunctionality.Identifying:
+1. Descripción general
+El método Identifying construye la estructura final de planes y costos de una cotización grupal, combinando:
+Información del censo
+
+
+Participantes activos / COBRA
+
+
+Productos (Product2)
+
+
+Pólizas (InsurancePolicy, InsurancePolicyParticipant)
+
+
+Reglas de estado, clase (Executive / Non-Executive) y tipo de beneficio
+
+
+Cálculo de contadores, rates y monthly premium
+
+
+El resultado es una lista compleja de mapas lista para consumo en LWC.
+
+2. Entrada y salida
+Entrada (implícita desde Parte 1)
+Quote / Census
+
+
+Listas segmentadas:
+
+
+newListaEE, newListaES, newListaEC, newListaEF
+
+
+In-State / Out-State
+
+
+Executive / Non-Executive
+
+
+Productos (Product2)
+
+
+Participantes (InsurancePolicyParticipant)
+
+
+Contadores (Counters__c)
+
+
+Flags como COBRAPLAN
+
+
+Salida
+List<Object> finallist
+
+Cada elemento contiene:
+{
+  "General": { ... },
+  "Especifico": [ ... ] // opcional
+}
+
+3. Flujo funcional completo
+4. Escenario 1 – Cálculo basado en Product2 (Counters)
+4.1 Identificación por RecordType
+Se recorre secondquery (Product2) y se evalúa por RecordType.Name:
+Accident
+
+
+Hospital Indemnity
+
+
+Individual Dental
+
+
+Supplemental Medical (GAP)
+
+
+Vision
+
+
+Medical
+
+
+STD / LTD / Voluntary variants
+
+
+4.2 Cálculo de Premium mensual
+Para beneficios con tiers:
+TotalMonthly =
+  CounterEE * EmployeeOnly +
+  CounterES * EmployeeSpouse +
+  CounterEC * EmployeeChild +
+  CounterEF * EmployeeFamily;
+
+4.3 Construcción del mapa General
+Se clona el producto:
+ppp.getPopulatedFieldsAsMap()
+
+Y se inyectan:
+Contadores por tier
+
+
+monthlyPremium__c
+
+
+Premium__c (Medical)
+
+
+Resultado:
+{
+  "General": {
+    "Employee_Counter__c": "...",
+    "monthlyPremium__c": "$..."
+  }
+}
+
+5. Escenario 2 – Cálculo basado en InsurancePolicyParticipant
+Este flujo se ejecuta cuando no aplica el cálculo directo por Product2.
+
+5.1 Clasificación de participantes
+Cada InsurancePolicyParticipant se clasifica por:
+Coverage Level (EE, ES, EC, EF)
+
+
+Estado (In / Out)
+
+
+Clase (Executive / Non-Executive)
+
+
+Se mantienen contadores independientes:
+Total
+
+
+In-State / Out-State
+
+
+Executive / Non-Executive
+
+
+
+5.2 Captura de costos
+Por cada tier se capturan:
+Total cost
+
+
+Employee cost
+
+
+Employer cost
+
+
+Con fallback a '0.00' si no existe.
+
+5.3 Construcción del objeto General
+Incluye:
+Rates por tier
+
+
+Costos Employee / Employer
+
+
+Contadores detallados
+
+
+Voluntary flag
+
+
+Carrier / PlanType
+
+
+COBRA naming si aplica
+
+
+Ejemplo lógico:
+{
+  "Plan_Name__c": "Plan X (COBRA)",
+  "Employee_Only__c": "$50.00",
+  "Employee_Counter__c": 10,
+  "Executives_In_Employee_Counter__c": 2,
+  "monthlyPremium__c": "$500.00"
+}
+
+5.4 Calculo de Premium
+Se recalcula el premium esperado:
+Premium2 =
+ (PlanEE * EEcount) +
+ (PlanES * EScount) +
+ (PlanEC * ECcount) +
+ (PlanEF * EFcount);
+
+Si difiere del premium original y el beneficio no es age-based, se reemplaza.
+
+
+STD, LTD, Life, Voluntary → se respeta premium original.
+
+
+5.5 Construcción del bloque Específico
+Se crea un preview por empleado con:
+Nombre
+
+
+Coverage level
+
+
+Rate
+
+
+Employee / Employer cost
+
+
+Estado
+
+
+Clase
+
+
+Benefit amount
+
+
+Resultado:
+"Especifico": [
+  {
+    "Employee_Name__c": "John Doe",
+    "Coverage_Level__c": "EE",
+    "Rate": "$50.00"
+  }
+]
+
+6. Limpieza de listas
+Al final de cada ciclo:
+newListaEE = new List<GroupCensusMember>();
+newListaES = new List<GroupCensusMember>();
+newListaEC = new List<GroupCensusMember>();
+newListaEF = new List<GroupCensusMember>();
+
+Evita contaminación entre planes.
+
+7. Retorno final
+return finallist;
+11. AppFunctionality.AlternateDetails:
+1. Descripción
+El método AlternateDetails recibe:
+Parámetro: QuoteId (String) → Id del objeto App_Quoting_Storage__c seleccionado.
+
+
+Función: Devuelve un List<Object> con los detalles de planes alternativos de renovación (Alternateplan = true) de los empleados asociados a la cotización, separando entre planes editados y no editados.
+Procesa tanto la cotización principal como las cotizaciones hijas.
+
+
+Aplica reglas de cálculo de Rate según cobertura (EE, ES, EC, EF) o según planes basados en edad.
+
+
+Filtra por tipos de benefit (Medical, Dental, Vision, GAP, Hospital, Life, STD, LTD, Critical, Voluntary Life).
+
+
+2. Flujo funcional
+2.1 Consultas iniciales
+Se obtienen:
+listageneral = [SELECT ... FROM App_Quoting_Storage__c WHERE Id = :QuoteId];
+listasecundaria = [SELECT ... FROM App_Quoting_Storage__c WHERE Parent_App_Quoting_Storage__c = :QuoteId ORDER BY CreatedDate];
+
+listageneral → cotización principal
+
+
+listasecundaria → cotizaciones hijas
+
+
+Se recopilan todos los JSON relacionados:
+Specific_JSON__c + Specific_JSON_2__c → empleados actuales
+
+
+PlansChosenJSON__c → planes seleccionados
+
+
+Specific_Renewal__c → empleados renewal
+
+
+2.2 Combinación y deserialización de JSON
+Se concatenan los JSON de cotización principal y secundaria:
+SpecificoCompletoString = app.Specific_JSON__c + app.Specific_JSON_2__c + ... (secundaria)
+PlansChosenCompleto = app.PlansChosenJSON__c + ... (secundaria)
+SpecificoRenewalString = app.Specific_Renewal__c + ... (secundaria)
+
+Se deserializan a:
+SpecificoCompletoList = JSON.deserializeUntyped(SpecificoCompletoString);
+DetallesdelAQS = JSON.deserializeUntyped(SpecificoRenewalString);
+Planschosen = JSON.deserializeUntyped(PlansChosenCompleto);
+
+2.3 Filtrado de planes alternativos
+Se recorre Planschosen y se obtiene la lista de renovaciones.
+Se separan en planes editados (planeditado = true) y planes no editados según la propiedad Alternateplan = true.
+
+
+planeseditados = [...];
+planesNoeditados = [...];
+
+2.4 Procesamiento de planes editados
+Para cada plan editado:
+Se recorren todos los miembros (SpecificoCompletoList)
+
+
+Se aplican reglas según el tipo de benefit:
+
+
+Beneficios basados en tiers (EE, ES, EC, EF):
+Medical, Accident, GAP, Hospital, Vision, Dental
+
+
+Se asigna el Rate según Coverage_Level__c y las tasas (Employee_Only__c, Employee_Spouse__c, etc.)
+
+
+Beneficios basados en edad (Age-banded):
+Life, VTL, Voluntary Life, STD, LTD, Critical Illness
+
+
+Se toma el Rate desde DetallesdelAQS (renewal)
+
+
+Se construye un mapa de salida con:
+
+
+Id, Benefit, RTForm__c, Plan_Name__c, Carrier_Name__c, Product, Rate, Coverage_Level__c, Employee_Cost__c, Employer_Cost__c, monthlyPremium__c, Employee_Name__c, State, Plan_Id__c, Job_Title__c, Class__c, Carrier__c, Benefit_Amount__c
+
+2.5 Procesamiento de planes no editados
+Se aplica la misma lógica que los editados, pero:
+No se utilizan ajustes manuales del plan.
+
+
+Se calcula el Rate según tier (EE, ES, EC, EF) para benefits de tipo Medical, GAP, etc.
+
+
+Se agrega al DetallesRenewal.
+
+
+2.6 Salida
+return DetallesRenewal;
+
+Lista de objetos (List<Object>)
+
+
+Cada objeto representa un empleado con sus datos y tasas aplicadas.
+
+
+
+
+12. AppFunctionality.Returning
+1. Descripción
+El método Returning obtiene y devuelve el JSON del censo (Census_Json__c) asociado a una cotización específica (App_Quoting_Storage__c).
+Está pensado para que el front-end (LWC/Aura) recupere directamente la información del censo sin reprocesarla.
+
+2. Firma del método
+@AuraEnabled
+public static String Returning(String QuoteId)
+
+Parámetro
+QuoteId → Id del registro App_Quoting_Storage__c
+
+
+Retorno
+String → Contenido del campo Census_Json__c (JSON)
+
+
+3. Flujo técnico
+3.1 Consulta de la cotización
+List<App_Quoting_Storage__c> sdf = [
+    SELECT Id, Name, Effective_Date__c, Census_Json__c,
+           Company__r.Name, Producer__r.Name,
+           CreatedBy.Name, Quote_Type__c,
+           Producer__c, CreatedDate
+    FROM App_Quoting_Storage__c
+    WHERE Id = :QuoteId
+];
+
+Se consulta la cotización por Id.
+
+
+Aunque se traen múltiples campos, el método solo utiliza Census_Json__c.
+
+
+El uso de una lista garantiza compatibilidad con el patrón estándar de consultas Apex.
+
+
+
+
+
+3.2 Extracción del JSON de censo
+
+
+for(App_Quoting_Storage__c acc : sdf){
+    jsonxd = acc.Census_Json__c;
+}
+
+Se recorre la lista (que tendrá un solo registro).
+
+
+Se asigna el valor del JSON de censo a la variable de salida.
+
+
+4. Salida
+return jsonxd;
+
+Devuelve el JSON del censo tal como está almacenado en Salesforce.
+
+
+No realiza deserialización ni validaciones adicionales.
+
+
+13. AppFunctionality.DetailsforClearwater
+
+1. Descripción
+El método DetailsforClearwater obtiene el detalle de tarifas (rates) de un plan específico para empleados, basado en:
+Nombre del plan
+
+
+Plan actual (CurrentPlanCalc__c)
+
+
+Usuario creador del registro
+
+
+Devuelve una lista de objetos con información de:
+Empleado
+
+
+Plan
+
+
+Tier
+
+
+Precio calculado
+
+
+Este método es utilizado para mostrar tarifas Clearwater filtradas por plan y usuario.
+2. Firma del método
+@AuraEnabled
+public static List<Object> DetailsforClearwater(String PlanName, String PlanCurrent)
+
+Parámetros
+PlanName → Nombre del plan a evaluar
+
+
+PlanCurrent → Plan actual (CurrentPlanCalc__c)
+
+
+Retorno
+List<Object> → Lista de empleados con su tarifa correspondiente
+
+
+3. Flujo técnico
+3.1 Obtención del usuario actual
+String UserId = Principal_Requests.gettingUserInfo();
+
+Se obtiene el Id del usuario autenticado, usado para filtrar los registros creados por él.
+3.2 Consulta de planes individuales
+List<Ideon_Indiv_Plan__c> lista = [
+    SELECT Rating__c
+    FROM Ideon_Indiv_Plan__c
+    WHERE Plan_Name__c = :PlanName
+    AND CurrentPlanCalc__c = :PlanCurrent
+    AND CreatedById = :UserId
+];
+
+Se obtiene el campo Rating__c, el cual contiene un JSON con las tarifas por empleado y tier.
+
+
+El filtro por CreatedById asegura que el usuario solo vea sus propios cálculos.
+
+
+3.3 Deserialización del JSON de rates
+ratelist = (List<Object>) JSON.deserializeUntyped(lista[0].Rating__c);
+
+Rating__c se convierte en una lista genérica de objetos (List<Object>).
+
+
+Cada objeto representa la tarifa de un empleado para un plan específico.
+
+
+3.4 Filtrado por nombre de plan
+String PName = (String) mapeo.get('Plan_Name');
+if(PName == PlanName)
+
+Se valida que el plan dentro del JSON coincida con el plan solicitado.
+
+
+3.5 Conversión de Tier
+EE → Employee_Only
+ES → Employee_Spouse
+EC → Employee_Child
+EF → Employee_Family
+
+Esto permite identificar correctamente el campo de precio dentro del JSON.
+3.6 Evaluación del precio
+
+Esta en la clase de StringsEvaluation (Mas abajo en el documento)
+
+Price = StringsEvaluation.Evaluate(Price);
+
+Convierte el valor de precio (posiblemente una expresión o string) a un valor final válido.
+
+
+Normaliza el rate antes de enviarlo al front-end.
+
+
+3.7 Construcción del objeto de salida
+finallist.add(new Map<String,Object>{
+    'Employee_Name' => EmpName,
+    'Plan_Name' => PlanName,
+    'Tier' => Tier,
+    'Price' => Price
+});
+
+Cada registro contiene:
+Nombre del empleado
+
+
+Nombre del plan
+
+
+Tier de cobertura
+
+
+Precio calculado
+
+
+4. Salida
+return finallist;
+
+Devuelve una lista objeto para ser consumida por LWC 
+
+
+
+
+	
+
